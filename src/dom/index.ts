@@ -4,7 +4,7 @@ import { registerNativeElements } from "./nativescript-elements";
 import SvelteNativeDocument from "./svelte/SvelteNativeDocument";
 import { NativeCustomEvent } from "./svelte/NativeCustomEvent";
 import NativeViewElementNode from "./native/NativeViewElementNode";
-import { Trace, View } from "@nativescript/core";
+import { Observable, Trace, View } from "@nativescript/core";
 import { time } from '@nativescript/core/profiling';
 import { logger, LogLevel } from "./basicdom";
 
@@ -60,6 +60,11 @@ function installGlobalShims(): SvelteNativeDocument {
     
 
     window.CustomEvent = NativeCustomEvent as any;
+
+    // svelte does `value instanceof EventTarget` to skip DOM nodes; the android runtime has no global EventTarget
+    if (!window.EventTarget) {
+        window.EventTarget = Observable;
+    }
 
     window.dispatchEvent = function (event: CustomEvent) {
         logger.info(() => `Event dispatched ${event}`);
