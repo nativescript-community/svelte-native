@@ -2,14 +2,16 @@ import { registerSvelteElements } from "./svelte-elements";
 import { registerNativeElements } from "./nativescript-elements";
 
 import SvelteNativeDocument from "./svelte/SvelteNativeDocument";
-import SvelteNativeCustomEvent from "./svelte/CustomEvent";
+import { NativeCustomEvent } from "./svelte/NativeCustomEvent";
 import NativeViewElementNode from "./native/NativeViewElementNode";
-import { Trace, View } from "@nativescript/core";
+import { Observable, Trace, View } from "@nativescript/core";
 import { time } from '@nativescript/core/profiling';
 import { logger, LogLevel } from "./basicdom";
 
 export { default as HeadElement } from "./svelte/HeadElement";
-export { default as TemplateElement } from "./svelte/TemplateElement";
+export { default as TemplateElement, TemplateInstance } from "./svelte/TemplateElement";
+export { render, RenderResult, isMounting } from "./renderer";
+export { TemplateProps, TemplateItemProps } from "./svelte/TemplateProps";
 export { default as SvelteNativeDocument } from "./svelte/SvelteNativeDocument";
 export { default as StyleElement } from "./svelte/StyleElement";
 
@@ -35,7 +37,7 @@ function installGlobalShims(): SvelteNativeDocument {
     window.window = global;
     window.document = new SvelteNativeDocument();
 
-    if (global.__SVELTE_USE_REQUESTANIMATIONFRAME_OVERRIDE__ !== false) {
+    if ((global as any).__SVELTE_USE_REQUESTANIMATIONFRAME_OVERRIDE__ !== false) {
         // we still need this as of N 9 as the android runtime does not return the same kind of values
         // for window.performance.now() and requestAnimationFrame value. So they are not comparable
         Object.defineProperty(global, 'requestAnimationFrame', {
@@ -57,7 +59,12 @@ function installGlobalShims(): SvelteNativeDocument {
     }
     
 
-    window.CustomEvent = SvelteNativeCustomEvent;
+    window.CustomEvent = NativeCustomEvent as any;
+
+    // svelte does `value instanceof EventTarget` to skip DOM nodes; the android runtime has no global EventTarget
+    if (!window.EventTarget) {
+        window.EventTarget = Observable;
+    }
 
     window.dispatchEvent = function (event: CustomEvent) {
         logger.info(() => `Event dispatched ${event}`);

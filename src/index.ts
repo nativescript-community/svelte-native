@@ -1,17 +1,24 @@
 import { Application, View } from '@nativescript/core';
-import { navigate, createElement, initializeDom, FrameElement, NativeElementNode } from './dom';
+import { navigate, ViewNode, createElement, initializeDom, FrameElement, NativeElementNode } from './dom';
 import { DocumentNode } from './dom/basicdom';
-import type {SvelteComponent} from './ambient.js';
+import { render } from './dom/renderer';
 
 // Override this function as the default is currently resetting entire content on NativeScript
 global.__onLiveSyncCore = () => {
     Application.getRootView()?._onCssStateChange();
 };
 
-/** Launch and root creation can happen in either order, depending on the native runtime. */
-function runApplication<T>(create: () => { instance: SvelteComponent<T>; view: View }): Promise<SvelteComponent<T>> {
+interface Root {
+    instance: any;
+    view: View;
+    unmount: () => void;
+}
+
+// Launch and root view creation can happen in either order, depending on the native runtime. The promise
+// settles once both have happened, so it never resolves with a component that has not been created yet.
+function runApplication(create: () => Root): Promise<any> {
     return new Promise((resolve, reject) => {
-        let instance: SvelteComponent<T>;
+        let root: Root | null = null;
         let launched = false;
         let ended = false;
         let settled = false;
@@ -21,15 +28,15 @@ function runApplication<T>(create: () => { instance: SvelteComponent<T>; view: V
             Application.off(Application.exitEvent, onExit);
         };
         const destroy = () => {
-            const component = instance;
-            instance = undefined;
-            component?.$destroy();
+            const current = root;
+            root = null;
+            current?.unmount();
         };
         const ready = () => {
-            if (!ended && !settled && launched && instance) {
+            if (!ended && !settled && launched && root) {
                 settled = true;
                 Application.off(Application.launchEvent, onLaunch);
-                resolve(instance);
+                resolve(root.instance);
             }
         };
         const onLaunch = () => {
@@ -58,39 +65,60 @@ function runApplication<T>(create: () => { instance: SvelteComponent<T>; view: V
         Application.on(Application.launchEvent, onLaunch);
         Application.on(Application.exitEvent, onExit);
         try {
-            Application.run({ create: () => {
-                if (ended) throw new Error('Application has already exited or failed to start');
-                try {
-                    const root = create();
-                    instance = root.instance;
+            Application.run({
+                create: reportingErrors(() => {
+                    if (ended) throw new Error('Application has already exited or failed to start');
+                    try {
+                        root = create();
+                    } catch (error) {
+                        fail(error);
+                        throw error;
+                    }
                     ready();
                     return root.view;
-                } catch (error) {
-                    fail(error);
-                    throw error;
-                }
-            }});
+                })
+            });
         } catch (error) {
             fail(error);
         }
     });
 }
 
-export function svelteNativeNoFrame<T>(rootElement: typeof SvelteComponent<T>, data: T): Promise<SvelteComponent<T>> {
+export function svelteNativeNoFrame<T>(rootElement: any, data: T): Promise<any> {
     return runApplication(() => {
         const frag = createElement('fragment', window.document as unknown as DocumentNode);
-        const instance = new rootElement({ target: frag, props: data || {} });
-        return { instance, view: (frag.firstChild as NativeElementNode<View>).nativeElement };
+        const { component, unmount } = render(rootElement, {
+            target: frag,
+            props: data || {}
+        });
+        return { instance: component, view: (frag.firstChild as NativeElementNode<View>).nativeElement, unmount };
     });
 }
 
-export function svelteNative<T>(startPage: typeof SvelteComponent<T>, data: T): Promise<SvelteComponent<T>> {
+export function svelteNative<T>(startPage: any, data: T): Promise<any> {
     return runApplication(() => {
         const rootFrame = createElement('frame', window.document as unknown as DocumentNode) as FrameElement;
         rootFrame.setAttribute("id", "app-root-frame");
-        const instance = navigate({ page: startPage, props: data || {}, frame: rootFrame });
-        return { instance, view: rootFrame.nativeView };
+        const instance = navigate({
+            page: startPage,
+            props: data || {},
+            frame: rootFrame
+        });
+        return { instance, view: rootFrame.nativeView, unmount: () => instance.unmount?.() };
     });
+}
+
+// Application.run swallows exceptions thrown while creating the root view, which leaves a
+// blank screen with no diagnostics.
+function reportingErrors<T>(create: () => T): () => T {
+    return () => {
+        try {
+            return create();
+        } catch (e) {
+            console.error(e, (e as Error)?.stack);
+            throw e;
+        }
+    };
 }
 
 // Svelte looks to see if window is undefined in order to determine if it is running on the client or in SSR.

@@ -1,6 +1,6 @@
 
 import { DocumentNode, ElementNode, createElement, TextNode, logger as log } from '../basicdom';
-import SvelteNativeCustomEvent from './CustomEvent';
+import { NativeCustomEvent } from './NativeCustomEvent';
 
 export default class SvelteNativeDocument extends DocumentNode {
     head: ElementNode;
@@ -24,6 +24,6 @@ export default class SvelteNativeDocument extends DocumentNode {
     }
 
     createEvent(type: string) {
-        return new SvelteNativeCustomEvent(type);
+        return new NativeCustomEvent(type);
     }
 }
