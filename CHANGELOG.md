@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0-rc.2](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.1...v5.0.0-rc.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dom:** define a global EventTarget when the runtime has none ([2749527](https://github.com/nativescript-community/svelte-native/commit/2749527977856b958e20447aba2927dad3a51c34))
+
 ## [5.0.0-rc.1](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.0...v5.0.0-rc.1) (2026-11-26)
 
 
