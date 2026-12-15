@@ -78,8 +78,13 @@ function createElement<Elements extends IntrinsicElements, Key extends keyof Ele
 
 // svelte 5 lowercases the attribute names it type-checks (`<label fontSize>` is checked as `fontsize`), so every element accepts
 // lowercase attributes, and is reachable by its lowercase name. `ios:` / `android:` prefixes apply to any attribute.
-type WithLowercaseKeys<T> = T & {
-    [K in keyof T as Lowercase<K & string>]: T[K];
+// An `on:event` key is also accepted as the `onevent` attribute, the form svelte 5 uses.
+type EventAttributes<T> = {
+    [K in keyof T as K extends `on:${infer Event}` ? `on${Event}` : never]: T[K];
+};
+type WithEventAttributes<T> = T & EventAttributes<T>;
+type WithLowercaseKeys<T> = WithEventAttributes<T> & {
+    [K in keyof WithEventAttributes<T> as Lowercase<K & string>]: WithEventAttributes<T>[K];
 };
 type MultiPlatform<T> = WithLowercaseKeys<T> &
     WithLowercaseKeys<{
