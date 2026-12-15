@@ -177,6 +177,23 @@ Svelte's `transition:` directives are rejected under a custom renderer, so trans
  * `navigate()`/`showModal()` accept Svelte 5 components; the returned instance exposes the component's exports and `unmount()` (`$destroy()` is kept as an alias). `$set`/`$on` no longer exist; pass reactive props or callback props instead.
  * `transition:`, `in:` and `out:` keep working when the function is one of the transitions below: the preprocessor rewrites `transition:fade={{ duration: 200 }}` to `{@attach fade({ duration: 200 })}`, and `in:`/`out:` pass `outro: false`/`intro: false`. A transition of your own must be written as an attachment factory (see `transition()`). `animate:` has no replacement.
 
+## ESLint rules for the svelte 5 migration
+
+`@nativescript-community/svelte-native/eslint` flags the svelte 4 syntax to migrate away from (`$:`, `export let`, `on:`, `<slot>`, `let:`, `createEventDispatcher`, `$$props`, `context="module"`, `<svelte:component>`, `beforeUpdate`/`afterUpdate`), one rule each, so you can set them to `warn` or count them with ESLint bulk suppressions. It needs `svelte-eslint-parser`.
+
+```js
+import { createRequire } from 'node:module';
+const svelteNative = createRequire(import.meta.url)('@nativescript-community/svelte-native/eslint');
+
+export default [
+    {
+        files: ['**/*.svelte'],
+        plugins: { 'svelte-native': svelteNative },
+        rules: { 'svelte-native/no-export-let': 'warn', 'svelte-native/no-reactive-statement': 'warn' }
+    }
+];
+```
+
 ## Examples
 
 ### Svelte Native HackerNews
