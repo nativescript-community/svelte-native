@@ -76,6 +76,30 @@ function createElement<Elements extends IntrinsicElements, Key extends keyof Ele
     element: Key | undefined | null, attrsEnhancers: T, attrs: Elements[Key] & T
 ): NativeElementNode<any>;
 
+// svelte 5 lowercases the attribute names it type-checks (`<label fontSize>` is checked as `fontsize`), so every element accepts
+// lowercase attributes, and is reachable by its lowercase name. `ios:` / `android:` prefixes apply to any attribute.
+type WithLowercaseKeys<T> = T & {
+    [K in keyof T as Lowercase<K & string>]: T[K];
+};
+type MultiPlatform<T> = WithLowercaseKeys<T> &
+    WithLowercaseKeys<{
+        [K in keyof T as `ios:${K & string}`]: T[K];
+    }> &
+    WithLowercaseKeys<{
+        [K in keyof T as `android:${K & string}`]: T[K];
+    }>;
+type MultiPlatformIntrinsicElements = {
+    [K in keyof IntrinsicElements]: MultiPlatform<IntrinsicElements[K]>;
+} & {
+    [K in keyof IntrinsicElements as Lowercase<K & string>]: MultiPlatform<IntrinsicElements[K]>;
+};
+function createElement<Key extends keyof MultiPlatformIntrinsicElements>(
+    element: Key | undefined | null, attrs: MultiPlatformIntrinsicElements[Key]
+): NativeElementNode<any>;
+function createElement<Key extends keyof MultiPlatformIntrinsicElements, T>(
+    element: Key | undefined | null, attrsEnhancers: T, attrs: MultiPlatformIntrinsicElements[Key] & T
+): NativeElementNode<any>;
+
 // ui/layouts/absolute-layout/index.d.ts
 type TAbsoluteLayoutAttributes = Override<LayoutBaseAttributes, {
 
