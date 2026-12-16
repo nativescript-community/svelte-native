@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0-rc.3](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.2...v5.0.0-rc.3) (2026-12-16)
+
 ## [5.0.0-rc.2](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.1...v5.0.0-rc.2) (2026-12-14)
 
 

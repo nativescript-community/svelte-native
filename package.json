@@ -1,6 +1,6 @@
 {
   "name": "@nativescript-community/svelte-native",
-  "version": "5.0.0-rc.2",
+  "version": "5.0.0-rc.3",
   "description": "Svelte integration for NativeScript",
   "sideEffects": false,
   "private": true,
