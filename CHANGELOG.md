@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0-rc.4](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.3...v5.0.0-rc.4) (2026-12-16)
+
+
+### Features
+
+* **eslint:** add rules flagging the svelte 4 syntax to migrate ([ec8c629](https://github.com/nativescript-community/svelte-native/commit/ec8c6297583ce1308aadef97ab31f97826dadfd6))
+* **jsx:** accept `on:event` typings as `onevent` attributes ([5ce58f1](https://github.com/nativescript-community/svelte-native/commit/5ce58f1773e69cc0ae950ecaffe61ac2319681ee))
+* **jsx:** accept lowercased and platform-prefixed attributes in createElement ([b400348](https://github.com/nativescript-community/svelte-native/commit/b400348b54ba6ffe806d15284cf6b1e3e6b9d384))
+
+
+### Bug Fixes
+
+* **dom:** rebind recycled templates while svelte runs a derived or block effect ([9adabf9](https://github.com/nativescript-community/svelte-native/commit/9adabf9d95ade1e796d6e35aebe7b2367586f3d2))
+
 ## [5.0.0-rc.3](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.2...v5.0.0-rc.3) (2026-12-16)
 
 ## [5.0.0-rc.2](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.1...v5.0.0-rc.2) (2026-12-14)
