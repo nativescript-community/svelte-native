@@ -109,6 +109,20 @@ export default [
         plugins: [typescript()],
     },
     {
+        // loaded by eslint.config.*, so plain CommonJS like the preprocessor
+        input: "src/eslint/index.ts",
+        output: [
+            {
+                dir: "./dist",
+                entryFileNames: "eslint/index.js",
+                format: "cjs",
+                exports: "default",
+            },
+        ],
+        external: () => false,
+        plugins: [typescript()],
+    },
+    {
         input: "src/dom/renderer.ts",
         output: [
             {
