@@ -1,4 +1,4 @@
-import { flushSync } from 'svelte';
+import { flushSync, untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
 export interface TemplateItemProps<T = any> {
@@ -53,10 +53,14 @@ export class TemplateProps<T = any> {
 
         this.item = item;
         this.index = index;
-        if (itemChanged) this.state.set('item', item);
-        else if (repaintItem) this.state.set('itemVersion', this.state.get('itemVersion') + 1);
-        this.state.set('index', index);
-        // Native views measure the cell as soon as the item-loading callback returns.
-        flushSync();
+        // native can rebind a cell while Svelte runs a derived or a block effect (a layout request that reloads
+        // the list): the writes would throw `state_unsafe_mutation`, and nothing here is a dependency
+        untrack(() => {
+            if (itemChanged) this.state.set('item', item);
+            else if (repaintItem) this.state.set('itemVersion', this.state.get('itemVersion') + 1);
+            this.state.set('index', index);
+            // Native views measure the cell as soon as the item-loading callback returns.
+            flushSync();
+        });
     }
 }

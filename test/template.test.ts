@@ -3,6 +3,7 @@ import { flushSync, mount } from 'svelte';
 import renderer, { FakeNode } from './fake-renderer';
 import { TemplateProps } from '../src/dom/svelte/TemplateProps';
 import ListConsumer from './fixtures/ListConsumer.svelte';
+import UpdateInDerived from './fixtures/UpdateInDerived.svelte';
 
 function templates() {
     const root = new FakeNode('fragment');
@@ -62,6 +63,15 @@ describe('Template', () => {
         a.props.update('a2', 2);
         expect(a.label().attrs.text).toBe('slot a2 #2');
         expect(b.label().attrs.text).toBe('slot b #1');
+    });
+
+    it('can be rebound while Svelte evaluates a derived', () => {
+        const row = mountRow(templates().slot, 'first', 0);
+        // native can rebind a cell from a layout request made by a template expression
+        const root = new FakeNode('fragment');
+        mount(UpdateInDerived as any, { target: root, props: { run: () => row.props.update('second', 1) }, renderer });
+        expect(() => flushSync()).not.toThrow();
+        expect(row.label().attrs.text).toBe('slot second #1');
     });
 
     describe('recycling work', () => {
