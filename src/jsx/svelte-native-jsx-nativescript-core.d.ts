@@ -64,45 +64,44 @@ type NativeElementNode<T> = import("src/dom").NativeElementNode<T>
 declare global {
 namespace svelteNative.JSX {
 
-// Every namespace eligible for use with the new Svelte intellisense needs to implement the following two functions
+// Every namespace eligible for use with the new Svelte intellisense needs to implement `mapElementTag` and `createElement`
 function mapElementTag(tag: any): NativeElementNode<any>;
 
-function createElement<Elements extends IntrinsicElements, Key extends keyof Elements>(
-// "undefined | null" because of <svelte:element>
-    element: Key | undefined | null, attrs: Elements[Key]
-): NativeElementNode<any>;
-function createElement<Elements extends IntrinsicElements, Key extends keyof Elements, T>(
-    // "undefined | null" because of <svelte:element>
-    element: Key | undefined | null, attrsEnhancers: T, attrs: Elements[Key] & T
-): NativeElementNode<any>;
-
-// svelte 5 lowercases the attribute names it type-checks (`<label fontSize>` is checked as `fontsize`), so every element accepts
-// lowercase attributes, and is reachable by its lowercase name. `ios:` / `android:` prefixes apply to any attribute.
-// An `on:event` key is also accepted as the `onevent` attribute, the form svelte 5 uses.
+// svelte2tsx lowercases the attribute names of an element (`<label fontSize>` is checked as `fontsize`), except the ones starting
+// with `on`. An element is checked against its lowercased attributes, but only the real names are suggested.
+// `ios:` / `android:` prefixes apply to any attribute. `on:tap` is also typed as `ontap` and the other way round: declaring one is enough.
 type EventAttributes<T> = {
-    [K in keyof T as K extends `on:${infer Event}` ? `on${Event}` : never]: T[K];
+    [K in keyof T as K extends `on:${infer Event}` ? `on${Event}` : K extends `on${infer Event}` ? `on:${Event}` : never]: T[K];
 };
-type WithEventAttributes<T> = T & EventAttributes<T>;
-type WithLowercaseKeys<T> = WithEventAttributes<T> & {
-    [K in keyof WithEventAttributes<T> as Lowercase<K & string>]: WithEventAttributes<T>[K];
-};
-type MultiPlatform<T> = WithLowercaseKeys<T> &
-    WithLowercaseKeys<{
+type MultiPlatform<T> = T &
+    EventAttributes<T> & {
         [K in keyof T as `ios:${K & string}`]: T[K];
-    }> &
-    WithLowercaseKeys<{
+    } & {
         [K in keyof T as `android:${K & string}`]: T[K];
-    }>;
+    };
+type LowercaseAttributes<T> = {
+    [K in keyof T as K extends `on${string}` ? K : Lowercase<K & string>]: T[K];
+};
+interface UnknownAttribute<Name extends string> {
+    readonly unknownAttribute: Name;
+}
 type MultiPlatformIntrinsicElements = {
     [K in keyof IntrinsicElements]: MultiPlatform<IntrinsicElements[K]>;
 } & {
     [K in keyof IntrinsicElements as Lowercase<K & string>]: MultiPlatform<IntrinsicElements[K]>;
 };
-function createElement<Key extends keyof MultiPlatformIntrinsicElements>(
-    element: Key | undefined | null, attrs: MultiPlatformIntrinsicElements[Key]
+type CheckedAttributes<Attributes, Names extends string> = {
+    [Name in Names]?: Name extends keyof Attributes
+        ? Attributes[Name]
+        : Name extends keyof LowercaseAttributes<Attributes>
+          ? LowercaseAttributes<Attributes>[Name]
+          : UnknownAttribute<Name>;
+};
+function createElement<Key extends keyof MultiPlatformIntrinsicElements, Names extends string>(
+    element: Key | undefined | null, attrs: MultiPlatformIntrinsicElements[Key] & CheckedAttributes<MultiPlatformIntrinsicElements[Key], Names>
 ): NativeElementNode<any>;
-function createElement<Key extends keyof MultiPlatformIntrinsicElements, T>(
-    element: Key | undefined | null, attrsEnhancers: T, attrs: MultiPlatformIntrinsicElements[Key] & T
+function createElement<Key extends keyof MultiPlatformIntrinsicElements, T, Names extends string>(
+    element: Key | undefined | null, attrsEnhancers: T, attrs: MultiPlatformIntrinsicElements[Key] & CheckedAttributes<MultiPlatformIntrinsicElements[Key], Names> & T
 ): NativeElementNode<any>;
 
 // ui/layouts/absolute-layout/index.d.ts
