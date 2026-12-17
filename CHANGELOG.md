@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0-rc.5](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.4...v5.0.0-rc.5) (2026-12-17)
+
+
+### Features
+
+* **jsx:** suggest only the real attribute names and derive both event forms ([2cebef5](https://github.com/nativescript-community/svelte-native/commit/2cebef5e625faa5c2b79903cdf0dd3d14b32a7c6))
+
 ## [5.0.0-rc.4](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.3...v5.0.0-rc.4) (2026-12-16)
 
 
