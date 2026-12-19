@@ -20,6 +20,14 @@ describe('svelteNativePreprocess', () => {
         expect(out).toContain('<Foo.Bar />');
     });
 
+    it('gives attributes without a value on elements the value true', () => {
+        const out = run(`<script>import C from './C.svelte'</script><page actionBarHidden><label textWrap text="a" /><C big /></page>`);
+        expect(out).toContain('<page actionBarHidden={true}>');
+        expect(out).toContain('<label textWrap={true} text="a" />');
+        expect(out).toContain('<C big />');
+        compiles(out);
+    });
+
     it('rewrites bind:this to an attachment that clears on teardown', () => {
         const out = run(`<script>let ref;</script><label bind:this={ref} />`);
         expect(out).toContain('{@attach (node) => { ref = node; return () => { if (ref === node) ref = null; }; }}');
