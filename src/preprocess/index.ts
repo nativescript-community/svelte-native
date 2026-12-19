@@ -14,6 +14,7 @@ interface MarkupInput {
  * rewrites those forms into equivalents the compiler accepts:
  *
  * - `<parent.prop>` inside `<parent>`  → `<parent--prop>` (decoded back by the renderer)
+ * - e.g. `actionBarHidden` (no value) on an element → `actionBarHidden={true}`, since Svelte would set it to an empty string
  * - `bind:this={ref}` on an element    → `{@attach}` that assigns and clears `ref`
  * - `bind:text={value}` on an element  → `text={value} ontextChange={(e) => value = e.value}`
  * - `on:tap={handler}` on an element   → `ontap={handler}` (`|once` is honoured, DOM-only modifiers are dropped)
@@ -151,6 +152,9 @@ function transformElement(node: Node, content: string, out: MagicString, ctx: Co
             const { getter, setter } = bindingAccessors(attr, content);
             replacements.set(attr, `${attr.name}={${getter}}`);
             addHandler(`${attr.name}Change`, { attr, code: `(e) => { ${setter}; }` });
+        } else if (attr.type === 'Attribute' && attr.value === true) {
+            // Svelte gives a bare attribute HTML semantics (an empty string), which NativeScript converts to `false`.
+            out.appendLeft(attr.end, '={true}');
         } else if (attr.type === 'TransitionDirective') {
             replacements.set(attr, rewriteTransition(attr, content));
         } else if (attr.type === 'OnDirective') {
