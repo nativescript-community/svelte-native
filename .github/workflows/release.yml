@@ -5,7 +5,8 @@
 #     npm tag, prereleases to their identifier (`rc`, `beta`...).
 #   - `N.x` (e.g. `4.x`, the Svelte 4 line): stays on major N, only patch / prerelease bumps, published under
 #     the `svelteN` npm tag, never `latest`. The first release of the line is N.0.0.
-# The version rules live in scripts/release-version.mjs (unit tested in test/release-version.test.ts).
+# The version rules live in packages/svelte-native/scripts/release-version.mjs (unit tested in its
+# test/release-version.test.ts). @nativescript-community/vite-svelte is released by release-vite-svelte.yml..
 #
 # Publishing uses npm trusted publishing (OIDC, configure the package on npmjs.com with this workflow file name),
 # or the NPM_TOKEN secret when it is set.
@@ -51,6 +52,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/svelte-native
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,6 +70,7 @@ jobs:
         run: npm install -g npm@latest
 
       - name: Install
+        working-directory: .
         run: npm ci
 
       - name: Next version
@@ -104,7 +109,7 @@ jobs:
           fi
 
       - name: Publish
-        working-directory: dist
+        working-directory: packages/svelte-native/dist
         env:
           NPM_TAG: ${{ steps.next.outputs.npmTag }}
           DRY_RUN: ${{ inputs.dry_run }}

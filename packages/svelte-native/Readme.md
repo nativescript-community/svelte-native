@@ -66,7 +66,9 @@ module.exports = (env) => {
 };
 ```
 
-See [`demo/`](demo) for a complete project.
+To build with Vite instead, use [`@nativescript-community/vite-svelte`](../vite-svelte).
+
+See [`demo/`](../../demo) for a complete project.
 
 ## Usage
 
