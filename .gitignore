@@ -4,3 +4,5 @@ dist
 .vscode
 docs_src/.sessions/
 /.yarn/install-state.gz
+.nx/cache
+.nx/workspace-data

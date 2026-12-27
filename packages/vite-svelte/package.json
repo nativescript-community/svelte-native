@@ -1,0 +1,61 @@
+{
+  "name": "@nativescript-community/vite-svelte",
+  "version": "0.1.0",
+  "nx": {
+    "name": "vite-svelte"
+  },
+  "description": "Svelte for @nativescript/vite",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.lib.json",
+    "typecheck": "tsc -p tsconfig.spec.json --noEmit",
+    "test": "vitest run"
+  },
+  "nativescript": {
+    "vite": {
+      "flavor": "svelte",
+      "config": {
+        "import": "svelteConfig",
+        "from": "@nativescript-community/vite-svelte"
+      }
+    }
+  },
+  "dependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.0.0"
+  },
+  "peerDependencies": {
+    "@nativescript/vite": ">=8.5.0-next.0",
+    "svelte": "^5.59.0",
+    "vite": "^8.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nativescript-community/svelte-native.git",
+    "directory": "packages/vite-svelte"
+  },
+  "bugs": "https://github.com/nativescript-community/svelte-native/issues",
+  "homepage": "https://github.com/nativescript-community/svelte-native/tree/master/packages/vite-svelte#readme",
+  "keywords": [
+    "nativescript",
+    "svelte",
+    "vite",
+    "hmr"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

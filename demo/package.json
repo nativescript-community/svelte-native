@@ -10,7 +10,7 @@
     "@nativescript-community/ui-pager": "file:../../ui-pager/packages/ui-pager"
   },
   "devDependencies": {
-    "@nativescript-community/svelte-native": "file:../dist",
+    "@nativescript-community/svelte-native": "file:../packages/svelte-native/dist",
     "@nativescript/android": "~9.1.0",
     "@nativescript/ios": "~9.1.1",
     "@nativescript/tailwind": "^2.1.0",

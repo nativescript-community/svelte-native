@@ -1,0 +1,90 @@
+# Publishes @nativescript-community/vite-svelte to npm, tags the release and writes its changelog.
+#
+# Its tags are `vite-svelte@X.Y.Z`: release.yml takes any tag that parses as semver
+# (`X.Y.Z-vite-svelte` does) for a svelte-native version.
+#
+# Publishing uses npm trusted publishing (OIDC, configure the package on npmjs.com with this workflow file name).
+name: Release vite-svelte
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact version to release (e.g. 0.2.0, or 0.2.0-rc.0 for the `rc` npm tag)'
+        type: string
+        required: true
+      dry_run:
+        description: 'Do everything except publishing, pushing and creating the GitHub release'
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-vite-svelte-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  VERSION: ${{ inputs.version }}
+  TAG: vite-svelte@${{ inputs.version }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Update npm (trusted publishing needs npm >= 11.5.1)
+        run: npm install -g npm@^11.5.1
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npx nx run-many -t typecheck test --projects vite-svelte
+
+      - name: Version, build, changelog, commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx nx release "$VERSION" --projects vite-svelte --skip-publish
+
+      - name: Publish
+        working-directory: packages/vite-svelte
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          dist_tag=latest
+          if [[ "$VERSION" == *-* ]]; then
+            dist_tag="${VERSION#*-}"
+            dist_tag="${dist_tag%%.*}"
+            if [[ "$dist_tag" =~ ^[0-9]+$ ]]; then dist_tag=next; fi
+          fi
+          flags=()
+          if [[ "$DRY_RUN" == "true" ]]; then flags+=(--dry-run); fi
+          npm publish --tag "$dist_tag" --access public --provenance "${flags[@]}"
+
+      - name: Push the release commit and tag
+        if: ${{ !inputs.dry_run }}
+        run: git push --atomic origin "HEAD:refs/heads/${{ github.ref_name }}" "refs/tags/$TAG"
+
+      - name: GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v h="## $VERSION (" 'index($0, h) == 1 {found=1; next} /^## / {if (found) exit} found' packages/vite-svelte/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          flags=(--latest=false)
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          if [[ -s "$RUNNER_TEMP/notes.md" ]]; then flags+=(--notes-file "$RUNNER_TEMP/notes.md"); else flags+=(--generate-notes); fi
+          gh release create "$TAG" --verify-tag --title "$TAG" "${flags[@]}"
