@@ -67,7 +67,12 @@ function runApplication(create: () => Root): Promise<any> {
         try {
             Application.run({
                 create: reportingErrors(() => {
-                    if (ended) throw new Error('Application has already exited or failed to start');
+                    if (ended) {
+                        // The activity was finished (Back) and opened again while the process lived: the app had started once, so this is a relaunch, not a failed start.
+                        if (!settled) throw new Error('Application has already exited or failed to start');
+                        ended = false;
+                        Application.on(Application.exitEvent, onExit);
+                    }
                     try {
                         root = create();
                     } catch (error) {

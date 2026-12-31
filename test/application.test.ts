@@ -126,6 +126,25 @@ describe.each([
         expect(count('exit')).toBe(0);
     });
 
+    it('creates a new root when the app starts again in the same process after it exited', async () => {
+        const pending = start({}, {});
+        emit('launch');
+        create();
+        const first = await pending;
+        emit('exit');
+        expect(host.state.unmounted).toEqual([first]);
+        expect(count('exit')).toBe(0);
+
+        expect(create).not.toThrow();
+        expect(host.state.components).toHaveLength(2);
+        expect(host.state.components[1]).not.toBe(first);
+        expect(count('exit')).toBe(1);
+
+        emit('exit');
+        expect(host.state.unmounted).toEqual([first, host.state.components[1]]);
+        expect(count('exit')).toBe(0);
+    });
+
     it('unmounts a created component and rejects if the host exits before launch', async () => {
         const pending = start({}, {});
         const settled = pending.catch((error) => error);
