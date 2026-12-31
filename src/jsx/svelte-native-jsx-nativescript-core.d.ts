@@ -73,8 +73,19 @@ function mapElementTag(tag: any): NativeElementNode<any>;
 type EventAttributes<T> = {
     [K in keyof T as K extends `on:${infer Event}` ? `on${Event}` : K extends `on${infer Event}` ? `on:${Event}` : never]: T[K];
 };
+// A property of the `android` / `ios` object of an element is set with a dotted attribute (`<actionItem android.position="popup" />`): the typed
+// objects (`AndroidActionItemSettings`, ...) give the `android.position` / `ios.systemIcon` attributes. An `any` typed object (most views) gives none.
+type IsAny<T> = 0 extends 1 & T ? true : false;
+type PlatformObjectKey = "android" | "ios";
+type NestedPlatformPath<T> = {
+    [K in PlatformObjectKey & keyof T]-?: IsAny<T[K]> extends true ? never : NonNullable<T[K]> extends object ? `${K}.${keyof NonNullable<T[K]> & string}` : never;
+}[PlatformObjectKey & keyof T];
+type NestedPlatformAttributes<T> = {
+    [P in NestedPlatformPath<T>]?: P extends `${infer K}.${infer N}` ? (K extends keyof T ? (N extends keyof NonNullable<T[K]> ? NonNullable<T[K]>[N] : never) : never) : never;
+};
 type MultiPlatform<T> = T &
-    EventAttributes<T> & {
+    EventAttributes<T> &
+    NestedPlatformAttributes<T> & {
         [K in keyof T as `ios:${K & string}`]: T[K];
     } & {
         [K in keyof T as `android:${K & string}`]: T[K];
@@ -236,7 +247,9 @@ type TEditableTextBaseAttributes = Override<TextBaseAttributes, {
     "on:autocapitalizationTypeChange"?: (args: PropertyChangeData) => void;
     "on:autocorrectChange"?: (args: PropertyChangeData) => void;
     "on:autofillTypeChange"?: (args: PropertyChangeData) => void;
+    "on:blur"?: (args: EventData) => void;
     "on:editableChange"?: (args: PropertyChangeData) => void;
+    "on:focus"?: (args: EventData) => void;
     "on:hintChange"?: (args: PropertyChangeData) => void;
     "on:keyboardTypeChange"?: (args: PropertyChangeData) => void;
     "on:maxLengthChange"?: (args: PropertyChangeData) => void;
@@ -254,7 +267,9 @@ type TEditableTextBaseAttributes = Override<TextBaseAttributes, {
     onautocapitalizationTypeChange?: (args: PropertyChangeData) => void;
     onautocorrectChange?: (args: PropertyChangeData) => void;
     onautofillTypeChange?: (args: PropertyChangeData) => void;
+    onblur?: (args: EventData) => void;
     oneditableChange?: (args: PropertyChangeData) => void;
+    onfocus?: (args: EventData) => void;
     onhintChange?: (args: PropertyChangeData) => void;
     onkeyboardTypeChange?: (args: PropertyChangeData) => void;
     onmaxLengthChange?: (args: PropertyChangeData) => void;
@@ -764,11 +779,13 @@ interface TextBaseAttributes extends TTextBaseAttributes {}
 // ui/text-field/index.d.ts
 type TTextFieldAttributes = Override<EditableTextBaseAttributes, {
     "on:closeOnReturnChange"?: (args: PropertyChangeData) => void;
+    "on:returnPress"?: (args: EventData) => void;
     "on:secureChange"?: (args: PropertyChangeData) => void;
     android?: any;
     closeOnReturn?: string | boolean;
     ios?: any;
     oncloseOnReturnChange?: (args: PropertyChangeData) => void;
+    onreturnPress?: (args: EventData) => void;
     onsecureChange?: (args: PropertyChangeData) => void;
     secure?: string | boolean;
     secureWithoutAutofill?: boolean;
@@ -777,9 +794,11 @@ interface TextFieldAttributes extends TTextFieldAttributes {}
 
 // ui/text-view/index.d.ts
 type TTextViewAttributes = Override<EditableTextBaseAttributes, {
+    "on:returnPress"?: (args: EventData) => void;
     android?: any;
     ios?: any;
     maxLines?: number;
+    onreturnPress?: (args: EventData) => void;
 }>
 interface TextViewAttributes extends TTextViewAttributes {}
 
