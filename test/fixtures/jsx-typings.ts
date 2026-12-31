@@ -20,3 +20,8 @@ jsx.createElement('actionItem', { 'android.position': 'nope' });
 // @ts-expect-error
 jsx.createElement('label', { 'android.anything': 1 });
 jsx.createElement('label', { text: 'x' });
+
+// svelte2tsx lowercases the attribute names of a template element (`ios.systemIcon` is checked as `ios.systemicon`)
+jsx.createElement('actionItem', { 'ios.systemicon': 3, 'android.position': 'popup' });
+// @ts-expect-error the lowercased name keeps the type of the property
+jsx.createElement('actionItem', { 'ios.systemicon': 'x' });
