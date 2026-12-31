@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.5...v5.0.0) (2026-12-31)
+
+
+### Features
+
+* **jsx:** type focus, blur and returnPress of the text inputs and the dotted android/ios properties ([a7c0dfb](https://github.com/nativescript-community/svelte-native/commit/a7c0dfb5c7b788e0c56ca19bdfd6864781c3c315))
+
+
+### Bug Fixes
+
+* create a new root when the app starts again in a live process after it exited ([c38c127](https://github.com/nativescript-community/svelte-native/commit/c38c127b325614f31b9eefc6665e772290e882fb))
+
 ## [5.0.0-rc.5](https://github.com/nativescript-community/svelte-native/compare/v5.0.0-rc.4...v5.0.0-rc.5) (2026-12-17)
 
 
